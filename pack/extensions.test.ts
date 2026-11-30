@@ -32,9 +32,12 @@ const services = new Map(of("service").map((c) => [c.id, c.implementationId]));
 const PLAYBACK_SERVICE = "playback";
 const MIDI_SETTINGS = ["aura.midi.input", "aura.midi.channels"];
 const MIDI_STATUS_TOPIC = "aura.midi.status";
+/** Each plugin node type and the topic listing its format's plugins. */
 const PLUGIN_TOPICS = [
-  ["plugin_instrument", "aura.plugins.instruments"],
-  ["plugin_effect", "aura.plugins.effects"],
+  ["clap_instrument", "aura.plugins.clap.instruments"],
+  ["clap_effect", "aura.plugins.clap.effects"],
+  ["vst3_instrument", "aura.plugins.vst3.instruments"],
+  ["vst3_effect", "aura.plugins.vst3.effects"],
 ];
 const PLUGIN_EDITS_TOPIC = "aura.plugins.edits";
 const OPEN_GUI = "plugin.open_gui";
@@ -70,12 +73,12 @@ describe("Aura pack extensions.json", () => {
     expect(of("status-item").map((s) => s.params?.topic)).toEqual([MIDI_STATUS_TOPIC]);
   });
 
-  test("plugin nodes get choices and GUI actions", () => {
+  test("every plugin node type gets its format's choices and a GUI action", () => {
     expect(of("node-literal-options").map((o) => [o.params?.nodeType, o.params?.optionsTopic])).toEqual(
       PLUGIN_TOPICS,
     );
     const actions = of("node-action");
-    expect(actions).toHaveLength(2);
+    expect(actions.map((a) => a.params?.nodeType)).toEqual(PLUGIN_TOPICS.map(([nodeType]) => nodeType));
     for (const a of actions) {
       expect(a.params?.action).toBe(OPEN_GUI);
       expect(a.params?.editsTopic).toBe(PLUGIN_EDITS_TOPIC);
