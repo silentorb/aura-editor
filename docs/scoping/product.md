@@ -14,6 +14,7 @@ It stays in its own repository so **aura-engine** can remain an independent, hea
 - Support hand-crafting data where that helps design, without making destructive timeline editing the primary model
 - Position the product as a music/audio **designer**, distinct from a traditional DAW
 - Treat **Imp graphs** as the primary persistent resources, with hand-crafted records (notation, and later others) as complements
+- Bring existing material in: a MIDI file imports as a notation record, so a song sketched elsewhere becomes Aura notation without redrawing it
 - Spread Aura content across many small records composed like a programming project, rather than one binary project file
 - Provide a hand-crafted **piano roll** for notation, useful when fully procedural authoring is too hard
 

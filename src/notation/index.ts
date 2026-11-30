@@ -13,6 +13,13 @@ export {
   type TakeState,
 } from "./recording";
 export {
+  midiFileFromUnknown,
+  notationFromParts,
+  type MidiFile,
+  type MidiPart,
+} from "./midiImport";
+export { MidiImportDialog, midiImport } from "./MidiImportDialog";
+export {
   createAuditionController,
   type AuditionController,
 } from "./audition";

@@ -313,6 +313,27 @@
       }
     },
     {
+      "id": "aura.midi-import",
+      "extensionId": "aura-editor",
+      "kind": "record-importer",
+      "implementationId": "midi-import",
+      "label": "MIDI file…",
+      "enabled": true,
+      "params": {
+        "editor": "aura.notation-editor",
+        "serviceId": "aura-playback",
+        "filters": [
+          {
+            "name": "MIDI file",
+            "extensions": [
+              "mid",
+              "midi"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "aura.key.play-toggle",
       "extensionId": "aura-playback",
       "kind": "binding",

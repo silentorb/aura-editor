@@ -30,9 +30,16 @@ Declarative requirements for the hand-crafted notation editor. Product context: 
 - Pitch uses scientific notation labels with middle C = `C4` = semitone `60` (A4 = 69), matching Aura engine `Semitone` encoding.
 - Event fields align with engine `NoteEvent` / `Score`; the editor's model (`src/notation/notation.ts`) and the engine load the same schema and must stay compatible. Per-note `params` are omitted in v1; `velocity` defaults to `1.0` when absent.
 - The editor validates stored values when opening (`parse`); an invalid value fails to open with the reason.
-- Users create notations with **File → New notation** or a store's **+** menu, and save them like any Imp Lab record (store picker on first save). Standalone notation JSON files (`"type": "notation"`) become records only through the seed tool ([`pack.md`](pack.md#sample-project)).
+- Users create notations with **File → New notation**, a store's **+** menu, or **File → Import → MIDI file…** ([Import](#import)). They save them like any Imp Lab record (store picker on first save). Standalone notation JSON files (`"type": "notation"`) become records only through the seed tool ([`pack.md`](pack.md#sample-project)).
 
-## View
+## Import
+
+**File → Import → MIDI file…** turns a `.mid` file into a **new** notation record. It never adds to an open one. The pack's `aura.midi-import` component is a `record-importer` implemented here (`midi-import`). Imp Lab picks the file and opens the result.
+
+- The dialog asks the configured service (`serviceId`) to read the file: `{"type":"midi_file_read","path"}` replies with `{title, tempoBpm, timeSignature, parts:[{track, name, channel, notes}], warnings}`. The editor never reads MIDI bytes. Translation rules: aura-engine's `docs/design/midi-import.md`.
+- It lists the parts, one per track and channel, with the track name (or *Track n*), the channel (channel 10 marked *drums*), the note count and the pitch range. All parts start checked. The tempo, the time signature and any warnings (dropped tempo or meter changes) appear above the list.
+- **Import** merges the checked parts into one notation, with notes ordered by start and then pitch, in the file's tempo and time signature. It opens as a new, unsaved tab titled after the file. Import is disabled when no checked part has notes. A file that can't be read shows the error, with only Cancel.
+
 
 - Layout: left vertical piano lane (chromatic keys with labels such as `C4`, `D#3`); right time × pitch grid with note rectangles.
 - A fixed **ruler strip** sits at the top of the grid. Clicking the ruler parks the **playhead** (respecting snap). A vertical playhead line runs through the ruler and grid.
@@ -92,6 +99,7 @@ Ruler clicks set the playhead regardless of the active tool.
 
 - Measure / bar chrome and timing-division UI beyond the snap subdivision
 - Merging editor and engine notation serde into one shared package (parallel compatible loaders are enough)
+- Importing MIDI into an open notation, or one record per MIDI part (v1 imports one new notation)
 - Making the piano roll the primary authoring model over Imp graphs
 - RMB-driven context menus for the three tools in v1
 - Scrub-while-dragging the playhead during playback (park + start only)

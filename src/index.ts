@@ -4,8 +4,10 @@
  */
 
 import type { UiImplementation } from "imp-lab-ui";
+import { midiImport } from "./notation/MidiImportDialog";
 import { notationEditor } from "./notation/notationEditor";
 
 export const implementations: Record<string, UiImplementation> = {
   "notation-editor": notationEditor,
+  "midi-import": midiImport,
 };

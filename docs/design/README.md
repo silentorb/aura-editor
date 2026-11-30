@@ -29,4 +29,4 @@ See [Silent Orb: Scoping and Design](https://silentorb.com/business/product/scop
 |----------|-------------|
 | [`product.md`](product.md) | Product-level requirements: role, layering on Imp Lab, repository boundaries |
 | [`pack.md`](pack.md) | The Aura pack: configuration ownership, contents, layout |
-| [`piano-roll.md`](piano-roll.md) | Notation records and the piano-roll editor: playback, audition, recording, tools, snap |
+| [`piano-roll.md`](piano-roll.md) | Notation records and the piano-roll editor: MIDI file import, playback, audition, recording, tools, snap |

@@ -94,6 +94,18 @@ describe("Aura pack extensions.json", () => {
     expect(library?.uiLibraryPath).toBe("extensions/aura_editor.js");
   });
 
+  test("MIDI files import as notations through the editor's importer", () => {
+    const importers = of("record-importer");
+    expect(importers.map((i) => i.id)).toEqual(["aura.midi-import"]);
+    const importer = importers[0]!;
+    expect(implementations[importer.implementationId!]?.kind).toBe("record-importer");
+    const editor = pack.components.find((c) => c.id === importer.params?.editor);
+    expect(editor?.kind).toBe("node-type-editor");
+    expect(editor?.params?.nodeTypeId).toBe(NOTATION_NODE_TYPE);
+    expect(services.get(importer.params?.serviceId as string)).toBe(PLAYBACK_SERVICE);
+    expect(importer.params?.filters).toEqual([{ name: "MIDI file", extensions: ["mid", "midi"] }]);
+  });
+
   test("bindings name commands the pack or the editor handles", () => {
     const commands = new Set(of("command").map((c) => c.implementationId));
     const bound = of("binding").map((b) => b.params?.command as string);
