@@ -7,11 +7,11 @@ Imp Lab is the domain-neutral host (projects of Tome data stores, Imp graph edit
 - `src/` — the UI library (`dist/aura_editor.js`): implementations by id, currently the **notation editor** (piano roll with playback, note audition and recording takes). See [`docs/design/piano-roll.md`](docs/design/piano-roll.md).
 - `pack/extensions.json` — the **Aura pack** configuration: aura-engine's catalog and playback libraries plus this UI library, with their commands, menus, settings, node UI, editors and key bindings. See [`docs/design/pack.md`](docs/design/pack.md).
 
-What ships is `imp-lab.exe` with the assembled Aura pack beside it (built by aura-workbench).
+What ships is `imp-lab.exe` with the assembled Aura pack beside it (built by silentorb-workbench).
 
 ## Development
 
-Multi-repo orchestration lives in **aura-workbench**; use its **imp-lab** service (Bun). From this repo root:
+Multi-repo orchestration lives in **silentorb-workbench**; use its **imp-lab** service (Bun). From this repo root:
 
 ```bash
 bun install
@@ -19,7 +19,7 @@ bun run test
 bun run build      # typecheck + dist/aura_editor.js
 ```
 
-Assemble a local pack and run Imp Lab with it from the workbench: `scripts/assemble-aura-pack.sh`, then `IMP_LAB_EXTENSIONS=/workspaces/aura-workbench/.aura-pack/extensions.json`.
+Assemble a local pack and run Imp Lab with it from the workbench: `scripts/assemble-aura-pack.sh`, then `IMP_LAB_EXTENSIONS=/opt/silentorb-workbench/.aura-pack/extensions.json`.
 
 ## License
 

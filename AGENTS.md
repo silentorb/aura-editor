@@ -33,7 +33,7 @@ When reversing a direction: add a brief avoided-approach requirement in design; 
 
 ## Workspace
 
-This file governs **aura-editor** only. Orchestration (Compose, Dev Container, multi-repo mounts, pack assembly and Windows export) lives in **aura-workbench**, not here. The imp-lab dependency is the `imp-lab-ui` package (sibling checkout `../imp-lab/packages/imp-lab-ui`, a Bun workspace).
+This file governs **aura-editor** only. Orchestration (Compose, the agent container, multi-repo mounts, pack assembly and Windows export) lives in **silentorb-workbench**, not here. The imp-lab dependency is the `imp-lab-ui` package (sibling checkout `../imp-lab/packages/imp-lab-ui`, a Bun workspace).
 
 ## Commands
 

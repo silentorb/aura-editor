@@ -8,7 +8,7 @@ Aura splits the headless engine and the editor so the engine can ship and develo
 
 | Repo | Role |
 |------|------|
-| `aura-workbench` | Primary workspace; Compose/Dev Container; mounts siblings; pack assembly and export |
+| `silentorb-workbench` | Primary workspace; agent container + Compose; mounts siblings; pack assembly and export |
 | `aura-engine` | Headless procedural composition and synthesis (Rust), plus the pack's extension libraries |
 | `aura-editor` | This product — Aura's editor UI as Imp Lab extensions, and the Aura pack configuration |
 | `imp-lab` | The domain-neutral host (Imp graphs, Tome records, extension system) |
@@ -19,4 +19,4 @@ Traditional DAWs center on manually editing music and audio data (clips, takes, 
 
 ## Dev environment
 
-Primary development is via **aura-workbench** (Dev Container + Compose). It is a sibling checkout of the workbench (`/workspaces/aura-editor` inside its containers); build and test it with Bun in the **imp-lab** service (`../aura-workbench/scripts/run imp-lab bun run test`). Do not treat the editor repo root as the Dev Container entrypoint.
+Primary development is via the Silent Orb workbench (**silentorb-workbench**, aura workspace). It is a sibling checkout of the workbench (`/opt/aura-editor` inside its containers); build and test it with Bun in the **imp-lab** service (`scripts/run -C ../aura-editor imp-lab bun run test` from the workbench root).

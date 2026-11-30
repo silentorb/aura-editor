@@ -26,7 +26,7 @@ Declarative product requirements for Aura Editor. Motivation and goals: [`../sco
 - **aura-editor** (this repo) owns Aura's editor UI implementations, the Aura pack configuration, and their docs.
 - **imp-lab** owns the host: projects, records, the graph editor, the extension system and its UI contract (`imp-lab-ui`).
 - **aura-engine** remains an independent, headless product with the pack's extension libraries (`aura_imp_lab_catalogs`, `aura_imp_lab_playback`) and data (`lab-pack/catalogs`, `lab-pack/demo-project`); using or building the engine must not require this repo.
-- **aura-workbench** owns Dev Container / Compose orchestration, multi-repo mounts and pack assembly / export scripts.
+- **silentorb-workbench** owns agent container / Compose orchestration, multi-repo mounts and pack assembly / export scripts.
 
 Repos and projects use kebab-case.
 
