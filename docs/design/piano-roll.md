@@ -48,6 +48,32 @@ Declarative requirements for the hand-crafted notation editor. Product context: 
 - Default visible pitch band is approximately `C2`–`C6`, with pan/zoom of the grid viewport.
 - The toolbar shows the tool, snap and audition controls, Record and Click when capture is offered, and Imp Lab's extension status items.
 
+## View menu
+
+The notation view has its own menu bar at the top of the tab (Imp Lab's view menus: `menu-item` components with `view: aura.notation-editor`). Commands that only make sense in the notation view go there, not in the window menu.
+
+| Menu | Item | Command |
+| --- | --- | --- |
+| Process | Quantize… | `notation.process.quantize` |
+
+## Process operations
+
+- A process operation acts on its **targets**: the selected notes, or every note in the notation when nothing is selected. Every Process command follows this rule (`processTargets` / `applyProcess` in `src/notation/process.ts`).
+- A process is **one undoable edit**. It changes notes in place, so their order and the selection are kept.
+- Process commands are unavailable while a take records (status message), and do nothing on an empty notation.
+
+### Quantize
+
+A dialog states the targets (*Selected: n notes*, or *All n notes*) and offers:
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| Grid | Current snap resolution | Note value to quantize to (`1/4`–`1/32`, as in [Snap](#snap)) |
+| Strength | 100% | How far each note moves toward the nearest grid line (0–100%) |
+| Quantize note ends | Off | Off keeps each duration. On also moves each end toward the grid. A note whose end would land on its start keeps one grid step |
+
+Starts never go below beat 0. The status line reports how many notes were quantized.
+
 ## Playback
 
 - **Start** / **Stop** / **Toggle** (Play menu, Space) from a notation tab send the notation to the playback service with the parked playhead (`labStartBeats`), so it plays from there.
@@ -79,7 +105,7 @@ Interaction is **tool-modal**: left-click / drag meaning depends on the active t
 
 | Tool | Default binding | Cursor | Primary action |
 |------|-----------------|--------|----------------|
-| Draw | `D` | Pen overlay (tip on hotspot) | Click empty grid cell → place note at snapped start and pitch; duration equals the current snap size in beats |
+| Draw | `D` | Pen overlay (tip on hotspot) | Click empty grid cell → place note at snapped start and pitch; duration equals the current snap size in beats. Dragging before release moves the new note like a Select body drag (respecting snap); placing and dragging are one undo step |
 | Select | `S` | Default pointer; horizontal resize on note edges | Click note to select; drag body to move (respecting snap when enabled); drag left/right edge to resize duration; click empty space clears selection |
 | Erase | `E` | Eraser overlay (corner on hotspot) | Click note to delete |
 
@@ -88,11 +114,11 @@ Ruler clicks set the playhead regardless of the active tool.
 ## Snap
 
 - Snap-to-grid is toggleable; default binding `N`. Snap is **on** by default.
-- Resolution via toolbar dropdown: `1/4`, `1/8`, `1/16`, `1/32` of a beat. Default `1/16`.
+- Resolution via toolbar dropdown: `1/4`, `1/8`, `1/16`, `1/32` note values, with a beat being a quarter note (`1/16` = 0.25 beats). Default `1/16`.
 
 ## Commands and prefs
 
-- The editor handles `notation.tool.draw` / `.select` / `.erase`, `notation.snap.toggle` and `notation.record.toggle`, and the pack's `play.*` commands while a notation tab is active (Imp Lab offers commands to the active editor first). Their default keys are the pack's `binding` components.
+- The editor handles `notation.tool.draw` / `.select` / `.erase`, `notation.snap.toggle`, `notation.record.toggle` and `notation.process.quantize`, and the pack's `play.*` commands while a notation tab is active (Imp Lab offers commands to the active editor first). Their default keys are the pack's `binding` components.
 - Tool, snap, resolution, audition and click are editor-wide prefs (not per document), stored as the component's Imp Lab UI-state entry. Defaults: draw, snap on, `1/16`, audition on, click on. Playhead parking is per open tab and not persisted.
 
 ## Non-goals / avoided approaches

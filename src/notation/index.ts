@@ -24,6 +24,14 @@ export {
   type AuditionController,
 } from "./audition";
 export {
+  applyProcess,
+  processTargets,
+  quantize,
+  quantizeNote,
+  type QuantizeOptions,
+} from "./process";
+export { QuantizeDialog } from "./QuantizeDialog";
+export {
   applyNotationEdit,
   type NotationEdit,
 } from "./edits";

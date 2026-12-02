@@ -33,16 +33,20 @@ export const SNAP_RESOLUTIONS: SnapResolution[] = [
   "1/32",
 ];
 
+/**
+ * Beats in one snap step. Resolutions are note values (`1/16` is a sixteenth
+ * note) and a beat is a quarter note, so a `1/n` note spans `4/n` beats.
+ */
 export function snapResolutionBeats(resolution: SnapResolution): number {
   switch (resolution) {
     case "1/4":
-      return 0.25;
+      return 1;
     case "1/8":
-      return 0.125;
+      return 0.5;
     case "1/16":
-      return 0.0625;
+      return 0.25;
     case "1/32":
-      return 0.03125;
+      return 0.125;
   }
 }
 

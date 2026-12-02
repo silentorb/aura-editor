@@ -14,7 +14,7 @@ Declarative requirements for the Aura pack: what Imp Lab loads to become Aura's 
 | --- | --- | --- |
 | `aura-imp-catalogs` | `extensions/aura_imp_lab_catalogs` (cdylib) | `imp-catalog` |
 | `aura-playback` | `extensions/aura_imp_lab_playback` (cdylib) | `service` (`playback`); `command` `play.start` / `play.stop` / `play.toggle`; Play menu items; MIDI settings, category and status item; a plugin list (`node-literal-options` on `plugin`, from that format's topic) and an Open plugin GUI action (`node-action`) for each plugin node type: `clap_instrument`, `clap_effect`, `vst3_instrument`, `vst3_effect`; `binding` Space → `play.toggle` |
-| `aura-editor` | `extensions/aura_editor.js` (UI library) | `node-type-editor` `aura.notation-editor` (Notations node type, column `notation`, document type `notation`, service `aura-playback`); `record-importer` `aura.midi-import` (File → Import → MIDI file…, editor `aura.notation-editor`, service `aura-playback`, `.mid` / `.midi`); `binding`s D / S / E / N / R for the notation tools, snap and record |
+| `aura-editor` | `extensions/aura_editor.js` (UI library) | `node-type-editor` `aura.notation-editor` (Notations node type, column `notation`, document type `notation`, service `aura-playback`); `record-importer` `aura.midi-import` (File → Import → MIDI file…, editor `aura.notation-editor`, service `aura-playback`, `.mid` / `.midi`); `binding`s D / S / E / N / R for the notation tools, snap and record; `menu-item` `aura.menu.notation-quantize` (Process → Quantize… in the notation view's menu bar, `view: aura.notation-editor`) |
 
 ## Layout
 

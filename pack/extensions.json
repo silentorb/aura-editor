@@ -363,6 +363,19 @@
       }
     },
     {
+      "id": "aura.menu.notation-quantize",
+      "extensionId": "aura-editor",
+      "kind": "menu-item",
+      "implementationId": "notation.process.quantize",
+      "label": "Quantize…",
+      "enabled": true,
+      "params": {
+        "menu": "Process",
+        "order": 10,
+        "view": "aura.notation-editor"
+      }
+    },
+    {
       "id": "aura.midi-import",
       "extensionId": "aura-editor",
       "kind": "record-importer",

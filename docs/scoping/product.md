@@ -27,6 +27,8 @@ So Aura Editor is a set of modular extension components rather than its own appl
 - The piano roll is a `node-type-editor` implementation, wired by configuration to the Notations node type.
 - Key bindings, menu items, settings and node UI are components in the Aura pack's `extensions.json`, which this repo owns.
 - When Aura's UI needs something the host can't do yet, Imp Lab gains a domain-neutral extension capability (that's how editors for extension node types came about) rather than Aura code.
+- The main window menu stays thin. Commands that belong to one view live in that view's own menu bar, so they're clearly about what's in front of the user, and the window menu doesn't fill up with every editor's commands. The notation view's **Process** menu (Quantize) started this pattern; Imp Lab draws view menus from pack `menu-item` components, so every view gets the same kind of menu bar.
+- Notation process operations act on the selected notes, or on every note of the notation when nothing is selected, the same way for each operation.
 
 Tome made "documents" unnecessary: every record is a Tome node, and what it is comes from its node type. Aura's record kinds are Tome node types, not document types.
 

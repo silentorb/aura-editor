@@ -28,6 +28,8 @@ import {
 import { PianoRollPanel } from "./PianoRollPanel";
 import { createPrefsStore, type PianoRollUiEntry, type PrefsStore } from "./prefs";
 import { applyTake, createRecordingController, takeFromTopic } from "./recording";
+import { processTargets, quantize, type QuantizeOptions } from "./process";
+import { QuantizeDialog } from "./QuantizeDialog";
 
 /** Commands the notation editor handles while its document is active. */
 export const CMD_TOOL_DRAW = "notation.tool.draw";
@@ -35,6 +37,8 @@ export const CMD_TOOL_SELECT = "notation.tool.select";
 export const CMD_TOOL_ERASE = "notation.tool.erase";
 export const CMD_SNAP_TOGGLE = "notation.snap.toggle";
 export const CMD_RECORD_TOGGLE = "notation.record.toggle";
+/** Process menu (the notation view's menu bar): acts on the selection, or every note. */
+export const CMD_PROCESS_QUANTIZE = "notation.process.quantize";
 
 /** Transport commands of the Aura pack's playback service. */
 export const CMD_PLAY_START = "play.start";
@@ -80,6 +84,12 @@ export function NotationPanel({ value, onChange, host }: EditorPanelProps<Notati
   playheadRef.current = playhead;
   const [playing, setPlaying] = useState(false);
   const [livePlayhead, setLivePlayhead] = useState<number | null>(null);
+  const [selectedNote, setSelectedNote] = useState<number | null>(null);
+  /** Process commands act on these notes, or on every note when it is empty. */
+  const selection = selectedNote == null ? [] : [selectedNote];
+  const selectionRef = useRef(selection);
+  selectionRef.current = selection;
+  const [quantizeOpen, setQuantizeOpen] = useState(false);
 
   const audition = useMemo(
     () =>
@@ -240,6 +250,15 @@ export function NotationPanel({ value, onChange, host }: EditorPanelProps<Notati
         case CMD_RECORD_TOGGLE:
           void toggleRecording();
           return true;
+        case CMD_PROCESS_QUANTIZE:
+          if (recordingRef.current) {
+            hostRef.current.setStatus("Stop recording to quantize");
+          } else if (valueRef.current.events.length === 0) {
+            hostRef.current.setStatus("Nothing to quantize");
+          } else {
+            setQuantizeOpen(true);
+          }
+          return true;
         case CMD_PLAY_START:
         case CMD_PLAY_STOP:
         case CMD_PLAY_TOGGLE:
@@ -291,9 +310,33 @@ export function NotationPanel({ value, onChange, host }: EditorPanelProps<Notati
     };
   }, [playing]);
 
+  const applyQuantize = (options: QuantizeOptions) => {
+    setQuantizeOpen(false);
+    const current = valueRef.current;
+    const count = processTargets(current, selectionRef.current).length;
+    const next = quantize(current, selectionRef.current, options);
+    if (next !== current) {
+      onChange(next);
+    }
+    hostRef.current.setStatus(`Quantized ${count} note${count === 1 ? "" : "s"} to ${options.grid}`);
+  };
+
+  const quantizeTargets = processTargets(value, selection).length;
+
   return (
+    <>
+    <QuantizeDialog
+      opened={quantizeOpen}
+      targetCount={quantizeTargets}
+      fromSelection={selectedNote != null && selectedNote < value.events.length}
+      defaultGrid={prefs.snapResolution}
+      onCancel={() => setQuantizeOpen(false)}
+      onApply={applyQuantize}
+    />
     <PianoRollPanel
       notation={value}
+      selectedNote={selectedNote}
+      onSelectedNoteChange={setSelectedNote}
       playheadBeats={playing && livePlayhead != null ? livePlayhead : playhead}
       prefs={prefs}
       audition={audition}
@@ -312,6 +355,7 @@ export function NotationPanel({ value, onChange, host }: EditorPanelProps<Notati
       onNotationChange={onChange}
       onPlayheadChange={setPlayhead}
     />
+    </>
   );
 }
 

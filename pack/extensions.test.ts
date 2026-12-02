@@ -6,7 +6,11 @@
 
 import { describe, expect, test } from "bun:test";
 import { implementations } from "../src/index";
-import { CMD_PLAY_TOGGLE, CMD_RECORD_TOGGLE } from "../src/notation/notationEditor";
+import {
+  CMD_PLAY_TOGGLE,
+  CMD_PROCESS_QUANTIZE,
+  CMD_RECORD_TOGGLE,
+} from "../src/notation/notationEditor";
 
 type Component = {
   id: string;
@@ -107,6 +111,22 @@ describe("Aura pack extensions.json", () => {
     expect(editor?.params?.nodeTypeId).toBe(NOTATION_NODE_TYPE);
     expect(services.get(importer.params?.serviceId as string)).toBe(PLAYBACK_SERVICE);
     expect(importer.params?.filters).toEqual([{ name: "MIDI file", extensions: ["mid", "midi"] }]);
+  });
+
+  test("notation commands sit in the notation view's menu bar, not the native menu", () => {
+    const editorIds = new Set(of("node-type-editor").map((e) => e.id));
+    const viewItems = of("menu-item").filter((m) => m.params?.view !== undefined);
+    expect(viewItems.map((m) => [m.implementationId, m.params?.menu])).toEqual([
+      [CMD_PROCESS_QUANTIZE, "Process"],
+    ]);
+    for (const item of viewItems) {
+      expect(editorIds.has(item.params!.view as string)).toBe(true);
+    }
+    for (const item of of("menu-item")) {
+      if (item.implementationId!.startsWith("notation.")) {
+        expect(item.params?.view).toBe("aura.notation-editor");
+      }
+    }
   });
 
   test("bindings name commands the pack or the editor handles", () => {

@@ -57,6 +57,9 @@ export type PianoRollPanelProps = {
   notation: Notation;
   playheadBeats: number;
   prefs: PianoRollUiPrefs;
+  /** Selected note index (owned by the editor, so process commands can act on it). */
+  selectedNote: number | null;
+  onSelectedNoteChange: (index: number | null) => void;
   /** Live note audition; `null` when no playback service is loaded. */
   audition: AuditionController | null;
   recording: PianoRollRecording | null;
@@ -76,6 +79,8 @@ type DragState =
       originPitch: number;
       grabBeats: number;
       grabPitch: number;
+      /** Undo coalescing key; a draw gesture shares it with the placed note. */
+      coalesceKey: string;
     }
   | {
       kind: "resize";
@@ -85,6 +90,12 @@ type DragState =
       originDuration: number;
       grabBeats: number;
     };
+
+/**
+ * Numbers draw gestures so each draw-and-drag is one undo step. Module-wide so a
+ * remounted panel never reuses the key of the history's last step.
+ */
+let drawGestureSeq = 0;
 
 function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
@@ -151,6 +162,8 @@ export function PianoRollPanel({
   notation,
   playheadBeats,
   prefs,
+  selectedNote,
+  onSelectedNoteChange: setSelectedNote,
   audition,
   recording,
   toolbarExtra,
@@ -167,7 +180,6 @@ export function PianoRollPanel({
   const [offsetX, setOffsetX] = useState(0);
   const [offsetY, setOffsetY] = useState(0);
   const [scale, setScale] = useState(1);
-  const [selectedNote, setSelectedNote] = useState<number | null>(null);
   const [size, setSize] = useState({ w: 640, h: 360 });
   const dragRef = useRef<DragState | null>(null);
   const notationRef = useRef(notation);
@@ -237,7 +249,7 @@ export function PianoRollPanel({
     if (selectedNote != null && selectedNote >= notation.events.length) {
       setSelectedNote(null);
     }
-  }, [notation.events.length, selectedNote]);
+  }, [notation.events.length, selectedNote, setSelectedNote]);
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -465,10 +477,25 @@ export function PianoRollPanel({
         durationBeats: step,
       });
       if (next !== current) {
-        onNotationChange(next);
-        setSelectedNote(next.events.length - 1);
+        const noteIndex = next.events.length - 1;
+        drawGestureSeq += 1;
+        const coalesceKey = `draw:${drawGestureSeq}`;
+        onNotationChange(next, coalesceKey);
+        // Moves may arrive before the re-render that refreshes the ref.
+        notationRef.current = next;
+        setSelectedNote(noteIndex);
+        // Dragging moves the new note, as one undo step with the draw.
+        dragRef.current = {
+          kind: "move",
+          noteIndex,
+          originStart: start,
+          originPitch: pitch,
+          grabBeats: xToBeats(x, ox, sc),
+          grabPitch: yToPitch(y, oy, sc),
+          coalesceKey,
+        };
         // Sounds while the button is held; released on pointer up.
-        startAudition(pitch, next.events[next.events.length - 1]?.velocity ?? 1);
+        startAudition(pitch, next.events[noteIndex]?.velocity ?? 1);
       }
       return;
     }
@@ -513,6 +540,7 @@ export function PianoRollPanel({
         originPitch: note.semitone,
         grabBeats,
         grabPitch: yToPitch(y, oy, sc),
+        coalesceKey: `move:${hit.index}`,
       };
       startAudition(note.semitone, note.velocity);
     }
@@ -557,7 +585,8 @@ export function PianoRollPanel({
         semitone: Math.round(pitch),
       });
       if (next !== current) {
-        onNotationChange(next, `move:${drag.noteIndex}`);
+        onNotationChange(next, drag.coalesceKey);
+        notationRef.current = next;
       }
       // Moving in time keeps the voice; a new pitch retriggers it.
       retriggerAudition(
