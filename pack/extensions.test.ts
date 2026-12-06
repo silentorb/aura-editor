@@ -11,6 +11,7 @@ import {
   CMD_PROCESS_QUANTIZE,
   CMD_RECORD_TOGGLE,
 } from "../src/notation/notationEditor";
+import { IMP_GRAPH_NODE_TYPE } from "../src/notation/preview";
 
 type Component = {
   id: string;
@@ -46,6 +47,7 @@ const PLUGIN_TOPICS = [
 const PLUGIN_EDITS_TOPIC = "aura.plugins.edits";
 const OPEN_GUI = "plugin.open_gui";
 const NOTATION_NODE_TYPE = "01M80M9N0TAT00000000000001";
+const PREVIEW_RELATIONSHIP_TYPE = "01M80M9PREV000000000000001";
 
 describe("Aura pack extensions.json", () => {
   test("every component belongs to a declared extension and ids are unique", () => {
@@ -99,6 +101,20 @@ describe("Aura pack extensions.json", () => {
     expect(implementations[editor.implementationId!]?.kind).toBe("node-type-editor");
     const library = pack.extensions.find((e) => e.id === editor.extensionId);
     expect(library?.uiLibraryPath).toBe("extensions/aura_editor.js");
+  });
+
+  test("notations take Imp graphs as previews through the pack's relationship type", () => {
+    const types = of("relationship-type");
+    expect(types.map((t) => t.id)).toEqual(["aura.notation-preview"]);
+    const preview = types[0]!;
+    expect(preview.params?.relationshipTypeId).toBe(PREVIEW_RELATIONSHIP_TYPE);
+    expect(preview.params?.perspectives).toEqual(["Preview with", "Previews"]);
+    expect(preview.params?.endpoints).toEqual({
+      "0": { typeId: NOTATION_NODE_TYPE },
+      "1": { typeId: IMP_GRAPH_NODE_TYPE },
+    });
+    const editor = of("node-type-editor")[0]!;
+    expect(editor.params?.previewRelationshipTypeId).toBe(PREVIEW_RELATIONSHIP_TYPE);
   });
 
   test("MIDI files import as notations through the editor's importer", () => {

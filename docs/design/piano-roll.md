@@ -46,7 +46,7 @@ Declarative requirements for the hand-crafted notation editor. Product context: 
 - While playing, the playhead follows the playback service's clock; on Stop (or end of score) it snaps back to the parked position.
 - Grid lines follow the active snap subdivision. Measure/bar awareness is deferred.
 - Default visible pitch band is approximately `C2`–`C6`, with pan/zoom of the grid viewport.
-- The toolbar shows the tool, snap and audition controls, Record and Click when capture is offered, and Imp Lab's extension status items.
+- The toolbar shows the tool, snap and audition controls, Record and Click when capture is offered, the **Preview** dropdown, and Imp Lab's extension status items.
 
 ## View menu
 
@@ -84,6 +84,14 @@ Starts never go below beat 0. The status line reports how many notes were quanti
 
 - While a note is placed, pressed or dragged, the editor sounds it through the configured service (`serviceId`) as service events: `{"type":"note_on","id","semitone","velocity"}`, retriggered on a pitch change, `{"type":"note_off","id"}` on pointer up, and `{"type":"all_notes_off"}` when the tab is left. The Aura pack voices them in streaming mode (`sine_note_voice`).
 - Audition can be turned off (persisted) and goes quiet after the first failed send (no audio device, say).
+
+## Preview graphs
+
+A notation can have any number of **preview graphs**: Imp graph records related to it with the pack's "Preview with" relationship type (component param `previewRelationshipTypeId`; added from the Relationships section's `+`). A preview graph voices note audition, MIDI monitoring and recording's backing in place of the default instrument. Transport playback (Play) is unchanged. It only plays when the graph has a notation input (an `input` node wired into a notation port) and an audio output.
+
+- The toolbar's **Preview** dropdown lists **(Default)** and the notation's preview graphs by title. It's shown when the component has `previewRelationshipTypeId` and a service, and is disabled during a take.
+- The choice is kept per notation record in Lab's per-record user state (`{graphId}`). A chosen graph that is no longer related falls back to (Default). An unsaved notation has no relationships, so it offers (Default) only.
+- While its tab is active, the notation tells the service which graph to use: `{"type":"preview_set","project":<project config>|null,"graphId":<record id>|null}` (`null` = default). It sends this when it becomes active and whenever the choice or its relationships change. If the service can't use the graph, the status line says why, and the editor restores the default.
 
 ## Recording
 

@@ -3,7 +3,8 @@
  *
  * Lab hosts the panel and keeps the record's value and undo history. Everything audio-specific
  * lives here: the piano roll, its playhead and transport, note audition and recording takes.
- * The services it talks to come from the component's params (`serviceId`).
+ * The services it talks to come from the component's params (`serviceId`). With
+ * `previewRelationshipTypeId`, the toolbar offers the notation's preview graphs ([`preview`](./preview.ts)).
  */
 
 import {
@@ -26,6 +27,16 @@ import {
   type Notation,
 } from "./notation";
 import { PianoRollPanel } from "./PianoRollPanel";
+import {
+  DEFAULT_PREVIEW,
+  effectivePreview,
+  previewGraphs,
+  previewOptions,
+  previewPrefsFromUnknown,
+  previewProjection,
+  previewRequest,
+  type PreviewPrefs,
+} from "./preview";
 import { createPrefsStore, type PianoRollUiEntry, type PrefsStore } from "./prefs";
 import { applyTake, createRecordingController, takeFromTopic } from "./recording";
 import { processTargets, quantize, type QuantizeOptions } from "./process";
@@ -104,6 +115,50 @@ export function NotationPanel({ value, onChange, host }: EditorPanelProps<Notati
       audition?.allOff();
     }
   }, [audition, host.active]);
+
+  // Preview graph: the chosen one (per record) while it is still related, else the default.
+  const previewProjectionType = serviceId
+    ? previewProjection(host.params.previewRelationshipTypeId)
+    : null;
+  const related = host.useRelatedRecords(previewProjectionType);
+  const graphs = useMemo(() => previewGraphs(related), [related]);
+  const [chosenPreview, setChosenPreview] = useState<string | null>(null);
+  useEffect(() => {
+    setChosenPreview(null);
+    if (host.recordId == null) {
+      return;
+    }
+    let cancelled = false;
+    void hostRef.current
+      .loadRecordPrefs<PreviewPrefs>()
+      .then((stored) => {
+        if (!cancelled) setChosenPreview(previewPrefsFromUnknown(stored).graphId);
+      })
+      .catch(() => {
+        // Nothing stored yet.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [host.recordId]);
+  const preview = effectivePreview(chosenPreview, graphs);
+  const choosePreview = useCallback((value: string | null) => {
+    const graphId = value && value !== DEFAULT_PREVIEW ? value : null;
+    setChosenPreview(graphId);
+    void hostRef.current.saveRecordPrefs({ graphId } satisfies PreviewPrefs).catch(() => {});
+  }, []);
+  // The active notation tells the playback service which graph voices audition and recording.
+  useEffect(() => {
+    if (!serviceId || !previewProjectionType || !host.active) {
+      return;
+    }
+    const h = hostRef.current;
+    h.requestService(serviceId, previewRequest(h.projectPath, preview)).catch((err) => {
+      const title = graphs.find((g) => g.nodeId === preview)?.title ?? preview;
+      hostRef.current.setStatus(`Preview ${title} can't play · ${String(err)} · using (Default)`);
+      void hostRef.current.requestService(serviceId, previewRequest(null, null)).catch(() => {});
+    });
+  }, [graphs, host.active, host.projectPath, preview, previewProjectionType, serviceId]);
 
   const recorder = useMemo(
     () =>
@@ -347,6 +402,16 @@ export function NotationPanel({ value, onChange, host }: EditorPanelProps<Notati
               countIn: recordingActive && take.countIn,
               takeNotes: recordingActive ? take.notes : [],
               onToggle: () => void toggleRecording(),
+            }
+          : null
+      }
+      preview={
+        previewProjectionType
+          ? {
+              options: previewOptions(graphs),
+              value: preview ?? DEFAULT_PREVIEW,
+              disabled: recordingActive,
+              onChange: choosePreview,
             }
           : null
       }

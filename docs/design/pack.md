@@ -14,7 +14,7 @@ Declarative requirements for the Aura pack: what Imp Lab loads to become Aura's 
 | --- | --- | --- |
 | `aura-imp-catalogs` | `extensions/aura_imp_lab_catalogs` (cdylib) | `imp-catalog` |
 | `aura-playback` | `extensions/aura_imp_lab_playback` (cdylib) | `service` (`playback`); `command` `play.start` / `play.stop` / `play.toggle`; Play menu items; MIDI settings, category and status item; a plugin list (`node-literal-options` on `plugin`, from that format's topic) and an Open plugin GUI action (`node-action`) for each plugin node type: `clap_instrument`, `clap_effect`, `vst3_instrument`, `vst3_effect`; `binding` Space → `play.toggle` |
-| `aura-editor` | `extensions/aura_editor.js` (UI library) | `node-type-editor` `aura.notation-editor` (Notations node type, column `notation`, document type `notation`, service `aura-playback`); `record-importer` `aura.midi-import` (File → Import → MIDI file…, editor `aura.notation-editor`, service `aura-playback`, `.mid` / `.midi`); `binding`s D / S / E / N / R for the notation tools, snap and record; `menu-item` `aura.menu.notation-quantize` (Process → Quantize… in the notation view's menu bar, `view: aura.notation-editor`) |
+| `aura-editor` | `extensions/aura_editor.js` (UI library) | `node-type-editor` `aura.notation-editor` (Notations node type, column `notation`, document type `notation`, service `aura-playback`, preview relationship type `01M80M9PREV000000000000001`); `relationship-type` `aura.notation-preview` ("Preview with" / "Previews", notation → Imp graph: a notation's [preview graphs](piano-roll.md#preview-graphs)); `record-importer` `aura.midi-import` (File → Import → MIDI file…, editor `aura.notation-editor`, service `aura-playback`, `.mid` / `.midi`); `binding`s D / S / E / N / R for the notation tools, snap and record; `menu-item` `aura.menu.notation-quantize` (Process → Quantize… in the notation view's menu bar, `view: aura.notation-editor`) |
 
 ## Layout
 
@@ -39,5 +39,8 @@ The demo project is seeded from aura-engine's `demos/*.json` with Imp Lab's seed
 # from imp-lab/apps/tauri/src-tauri, with aura-engine at $E and aura-editor at $A
 cargo run --example seed_project -- --extensions $A/pack/extensions.json \
   $E/lab-pack/demo-project "Aura demos" \
-  $E/demos/demo-01.json $E/demos/demo-02.json $E/demos/demo-02-arpeggio.json $E/demos/sine.json
+  $E/demos/demo-01.json $E/demos/demo-02.json $E/demos/demo-02-arpeggio.json $E/demos/sine.json \
+  $E/demos/preview-bass.json
 ```
+
+The seed tool adds no relationships: re-add `preview-bass` as `demo-02-arpeggio`'s preview afterwards (Relationships → `+` → "Preview with").

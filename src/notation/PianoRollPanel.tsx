@@ -44,6 +44,14 @@ export type PianoRollUiPrefs = {
   click: boolean;
 };
 
+/** The preview graph dropdown: `(Default)` plus the notation's preview graphs. */
+export type PianoRollPreview = {
+  options: { value: string; label: string }[];
+  value: string;
+  disabled?: boolean;
+  onChange: (value: string | null) => void;
+};
+
 /** Live recording state; `null` when no service offers capture. */
 export type PianoRollRecording = {
   active: boolean;
@@ -63,6 +71,8 @@ export type PianoRollPanelProps = {
   /** Live note audition; `null` when no playback service is loaded. */
   audition: AuditionController | null;
   recording: PianoRollRecording | null;
+  /** Which graph voices audition and recording; `null` hides the dropdown. */
+  preview?: PianoRollPreview | null;
   /** Extra toolbar content (extension status items). */
   toolbarExtra?: ReactNode;
   onPrefsChange: (prefs: PianoRollUiPrefs) => void;
@@ -166,6 +176,7 @@ export function PianoRollPanel({
   onSelectedNoteChange: setSelectedNote,
   audition,
   recording,
+  preview,
   toolbarExtra,
   onPrefsChange,
   onNotationChange,
@@ -742,6 +753,19 @@ export function PianoRollPanel({
               }
             />
           </Group>
+        ) : null}
+        {preview ? (
+          <Select
+            size="xs"
+            w={150}
+            aria-label="Preview"
+            title="What voices audition, MIDI input and recording's backing. Add graphs with Relationships → Preview with"
+            data={preview.options}
+            value={preview.value}
+            disabled={preview.disabled}
+            allowDeselect={false}
+            onChange={preview.onChange}
+          />
         ) : null}
         {toolbarExtra}
         <Text size="xs" c="dimmed">

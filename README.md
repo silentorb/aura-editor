@@ -4,7 +4,7 @@ Aura's editor UI — a music/audio designer surface for [Aura](https://github.co
 
 Imp Lab is the domain-neutral host (projects of Tome data stores, Imp graph editing, an extension system). Everything audio-specific a user sees lives here, as modular components that the Aura pack's configuration wires into Lab:
 
-- `src/` — the UI library (`dist/aura_editor.js`): implementations by id, currently the **notation editor** (piano roll with playback, note audition and recording takes). See [`docs/design/piano-roll.md`](docs/design/piano-roll.md).
+- `src/` — the UI library (`dist/aura_editor.js`): implementations by id, currently the **notation editor** (piano roll with playback, note audition, recording takes and a per-notation preview graph). See [`docs/design/piano-roll.md`](docs/design/piano-roll.md).
 - `pack/extensions.json` — the **Aura pack** configuration: aura-engine's catalog and playback libraries plus this UI library, with their commands, menus, settings, node UI, editors and key bindings. See [`docs/design/pack.md`](docs/design/pack.md).
 
 What ships is `imp-lab.exe` with the assembled Aura pack beside it (built by silentorb-workbench).

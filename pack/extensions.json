@@ -359,7 +359,23 @@
         "column": "notation",
         "columnType": "json",
         "documentType": "notation",
-        "serviceId": "aura-playback"
+        "serviceId": "aura-playback",
+        "previewRelationshipTypeId": "01M80M9PREV000000000000001"
+      }
+    },
+    {
+      "id": "aura.notation-preview",
+      "extensionId": "aura-editor",
+      "kind": "relationship-type",
+      "label": "Notation preview",
+      "enabled": true,
+      "params": {
+        "relationshipTypeId": "01M80M9PREV000000000000001",
+        "perspectives": ["Preview with", "Previews"],
+        "endpoints": {
+          "0": { "typeId": "01M80M9N0TAT00000000000001" },
+          "1": { "typeId": "01M80M9GRAPH00000000000001" }
+        }
       }
     },
     {
